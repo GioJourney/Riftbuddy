@@ -1,0 +1,154 @@
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  /* Il buio attorno alla luce ha già un'ombra del colore delle rune. */
+  background-image: linear-gradient(
+    var(--direction, to right) in oklab,
+    color-mix(in oklab, var(--first) 24%, #0b0f10),
+    color-mix(in oklab, var(--last) 24%, #0b0f10)
+  );
+}
+
+:host(.empty) {
+  display: none;
+}
+
+/* Centro del simbolo, da cui parte anche la luce. */
+.rune {
+  --x: 78%;
+  --y: 64%;
+  --size: min(76vh, 48vw);
+}
+
+:host(.pair) .rune {
+  --x: 83%;
+}
+
+:host(.pair) .rune:first-child {
+  --x: 38%;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  /* Più passaggi intermedi: la luce cala in modo graduale, senza un bordo visibile. */
+  background-image: radial-gradient(
+    ellipse 75% 95% at var(--x) var(--y) in oklab,
+    var(--glow),
+    color-mix(in oklab, var(--glow) 72%, transparent) 28%,
+    color-mix(in oklab, var(--glow) 32%, transparent) 58%,
+    color-mix(in oklab, var(--glow) 9%, transparent) 82%,
+    transparent
+  );
+  animation: glow 1.4s ease-out backwards;
+}
+
+/* Un quadrato della carta runa centrato sul simbolo, che sfuma ai bordi. */
+.emblem {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--size);
+  aspect-ratio: 1;
+  overflow: hidden;
+  translate: -50% -50%;
+  mask-image: radial-gradient(closest-side, black 70%, transparent);
+  /* Il nero sparisce con la fusione "screen": resta visibile solo il simbolo. */
+  background-color: black;
+  mix-blend-mode: screen;
+  opacity: 0;
+  scale: 0.94;
+  transition:
+    opacity 1.6s ease-out,
+    scale 2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.emblem.ready {
+  opacity: 0.12;
+  scale: 1;
+}
+
+/* Il contrasto altissimo tiene solo il simbolo, quasi bianco, e annerisce il disegno intorno. */
+.emblem img {
+  position: absolute;
+  top: -9.8%;
+  left: -12.5%;
+  width: 125%;
+  max-width: none;
+  height: auto;
+  filter: grayscale(1) brightness(0.68) contrast(10);
+}
+
+/* Colora il simbolo con la tinta della runa. */
+.emblem::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--symbol);
+  mix-blend-mode: multiply;
+}
+
+@media (orientation: portrait) {
+  :host {
+    --direction: to bottom;
+  }
+
+  .rune {
+    --x: 50%;
+    --y: 76%;
+    --size: 100vw;
+  }
+
+  :host(.pair) .rune {
+    --x: 50%;
+  }
+
+  :host(.pair) .rune:first-child {
+    --y: 22%;
+  }
+}
+
+@keyframes glow {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Scorrendo verso i dettagli lo sfondo si attenua. */
+@supports (timeline-scope: --page-scroll) {
+  :host::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: #0b0f10;
+    /* Se la pagina non scorre l'animazione non parte: lo strato deve restare invisibile. */
+    opacity: 0;
+    animation: dim linear both;
+    animation-timeline: --page-scroll;
+    animation-range: 0 80vh;
+  }
+
+  @keyframes dim {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 0.5;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow {
+    animation: none;
+  }
+
+  .emblem {
+    scale: 1;
+    transition: none;
+  }
+}

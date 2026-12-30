@@ -1,0 +1,107 @@
+/* Scorre con la pagina: più in basso, sotto le stampe, restano solo le rune. */
+:host {
+  --height: 42rem;
+  /* Dove finisce la colonna del testo: margine della pagina, carta, spazio e testo. */
+  --text-end: calc(max(1.5rem, 50vw - 38.5rem) + 50rem);
+
+  position: absolute;
+  /* Comincia dal bordo della pagina, 3.5rem sopra il contenuto: lì c'è la barra in alto. */
+  inset: -3.5rem 0 auto;
+  z-index: -9;
+  height: var(--height);
+  overflow: hidden;
+  pointer-events: none;
+  /* Le ombre dell'illustrazione prendono il colore delle rune. */
+  mix-blend-mode: screen;
+  /* Sotto l'intestazione e sotto il testo resta appena accennata, per non disturbare la lettura. */
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent calc(var(--text-end) - 22rem),
+      rgb(0 0 0 / 0.13) var(--text-end),
+      black calc(var(--text-end) + 11rem)
+    ),
+    linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.2) 4rem,
+      black 9rem,
+      black 50%,
+      rgb(0 0 0 / 0.15) 90%,
+      transparent
+    );
+  mask-composite: intersect;
+}
+
+:host(.landscape) {
+  --height: 34rem;
+  --text-end: calc(max(1.5rem, 50vw - 38.5rem) + 54rem);
+}
+
+/* Il ritaglio: larghezza 82% e altezza 47% della carta, a partire dal 9% e dal 5%. */
+.art {
+  position: absolute;
+  top: 0;
+  left: calc((var(--text-end) + 100vw) / 2);
+  height: 100%;
+  aspect-ratio: 1.25;
+  overflow: hidden;
+  translate: -50% 0;
+  mask-image: linear-gradient(to right, transparent, black 25%, black 75%, transparent);
+  filter: brightness(0.85);
+  opacity: 0;
+  transition: opacity 1.6s ease-out;
+}
+
+.art.ready {
+  opacity: 0.65;
+}
+
+.art img {
+  position: absolute;
+  top: -10.6%;
+  left: -11%;
+  width: auto;
+  max-width: none;
+  height: 212.8%;
+}
+
+/* I campi di battaglia: larghezza 88% e altezza 45%, a partire dal 6% e dal 17%. */
+:host(.landscape) .art {
+  aspect-ratio: 2.73;
+}
+
+:host(.landscape) .art img {
+  top: -37.8%;
+  left: -6.8%;
+  height: 222%;
+}
+
+/* Una colonna sola: la carta sta sopra l'illustrazione e il testo comincia dove questa finisce. */
+@media (width < 48rem) {
+  :host {
+    --height: 38rem;
+
+    mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.1) 6rem,
+      black 10rem,
+      black 60%,
+      rgb(0 0 0 / 0.15) 90%,
+      transparent
+    );
+  }
+
+  :host(.landscape) {
+    --height: 26rem;
+  }
+
+  .art {
+    left: 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art {
+    transition: none;
+  }
+}

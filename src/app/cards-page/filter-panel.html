@@ -1,0 +1,49 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ t().filters }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="reset()">{{ t().reset }}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="space-y-6 p-4">
+    <section>
+      <h2 class="text-sm text-ink-muted">{{ t().sortBy }}</h2>
+      <div class="mt-2 flex flex-wrap gap-2">
+        @for (option of sorts; track option) {
+          <button app-chip [on]="sort() === option" (click)="sort.set(option)">
+            {{ t().sorts[option] }}
+          </button>
+        }
+      </div>
+    </section>
+
+    @for (group of groups(); track group.key) {
+      <section>
+        <h2 class="text-sm text-ink-muted">{{ group.label }}</h2>
+        <div class="mt-2 flex flex-wrap gap-2">
+          @for (option of group.options; track option.slug) {
+            <button
+              app-chip
+              [on]="filters()[group.key].includes(option.slug)"
+              (click)="toggle(group.key, option.slug)"
+            >
+              @if (option.runeImageId) {
+                <app-rune-icon class="-ml-2.5" [imageId]="option.runeImageId" />
+              }
+              {{ option.label }}
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <ion-button expand="block" (click)="done.emit()">{{ t().showCards(cardCount()) }}</ion-button>
+  </ion-toolbar>
+</ion-footer>

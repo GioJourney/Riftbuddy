@@ -1,0 +1,86 @@
+:host {
+  position: relative;
+  display: block;
+  isolation: isolate;
+}
+
+:host(.shiny) {
+  transform: perspective(60rem) rotateX(calc((0.5 - var(--y)) * 10deg))
+    rotateY(calc((var(--x) - 0.5) * 10deg));
+  transition: transform 0.25s ease-out;
+}
+
+.shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 4.5% / 3.2%;
+  pointer-events: none;
+  background-position:
+    0 0,
+    calc(var(--x) * 100%) calc(var(--y) * 100%);
+  transition: background-position 0.25s ease-out;
+  /* All'apertura il riflesso attraversa la carta una volta, poi resta fermo. */
+  animation: sweep 1.8s ease-out;
+}
+
+:host(.landscape) .shine {
+  border-radius: 3.2% / 4.5%;
+}
+
+/* "color-dodge" accende le zone chiare e lascia intatti il nero e il testo. */
+.foil {
+  background-image:
+    radial-gradient(circle at calc(var(--x) * 100%) calc(var(--y) * 100%), #fff8, transparent 55%),
+    repeating-linear-gradient(
+      115deg,
+      #ff7a7a 0%,
+      #ffd76a 8%,
+      #8dff9a 16%,
+      #6ae4ff 24%,
+      #9a8cff 32%,
+      #ff8ce6 40%,
+      #ff7a7a 48%
+    );
+  background-size:
+    100% 100%,
+    260% 260%;
+  /* Più vivo dove cade la luce, appena accennato altrove: i colori della carta restano i suoi. */
+  mask-image: radial-gradient(
+    circle at calc(var(--x) * 100%) calc(var(--y) * 100%),
+    black,
+    rgb(0 0 0 / 0.3) 75%
+  );
+  mix-blend-mode: color-dodge;
+  opacity: 0.24;
+}
+
+.metal {
+  background-image:
+    radial-gradient(circle at calc(var(--x) * 100%) calc(var(--y) * 100%), #fff9, transparent 60%),
+    repeating-linear-gradient(115deg, #555 0%, #eee 9%, #777 15%, #fff 24%, #555 34%);
+  background-size:
+    100% 100%,
+    260% 260%;
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+}
+
+@keyframes sweep {
+  from {
+    background-position:
+      0 0,
+      120% 120%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host(.shiny) {
+    transform: none;
+  }
+
+  .shine {
+    animation: none;
+    transition: none;
+  }
+}

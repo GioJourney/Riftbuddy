@@ -1,0 +1,146 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title><a routerLink="/" class="text-brass">RiftBuddy</a></ion-title>
+    <app-language-switch slot="end" />
+  </ion-toolbar>
+  <ion-toolbar>
+    <div class="flex items-center gap-4 py-2">
+      <ion-input
+        type="search"
+        enterkeyhint="search"
+        fill="outline"
+        labelPlacement="stacked"
+        class="w-auto min-w-40 flex-1"
+        [label]="t().search"
+        [placeholder]="t().searchHint"
+        [debounce]="150"
+        [value]="q()"
+        (ionInput)="search($event.detail.value ?? '')"
+      >
+        <ion-icon slot="start" aria-hidden="true" [icon]="searchIcon" />
+      </ion-input>
+      <ion-button fill="outline" (click)="filtersOpen.set(true)">
+        <ion-icon slot="start" class="me-2" aria-hidden="true" [icon]="filterIcon" />
+        {{ t().filters }}
+        @if (filterCount(); as count) {
+          ({{ count }})
+        }
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [scrollEvents]="true" (ionScrollEnd)="updateScrolledDown()">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    @if (catalog.failed()) {
+      <app-catalog-error />
+    }
+
+    @if (selected(); as expansion) {
+      <div class="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:mt-8">
+        <div class="order-last w-full sm:order-none sm:w-auto">
+          <!-- Su telefono il nome si legge già nel selettore. -->
+          <h1 class="sr-only text-3xl font-bold text-balance sm:not-sr-only sm:text-4xl">
+            {{ expansion.name }}
+          </h1>
+          <p class="text-ink-muted tabular-nums">
+            <span role="status">{{ t().cardCount(cards().length) }}</span>
+            @if (expansion.release?.releasedAt; as date) {
+              · {{ t().release }} {{ i18n.formatDate(date, expansion.release?.precision) }}
+            }
+          </p>
+        </div>
+        <ion-select
+          interface="action-sheet"
+          fill="outline"
+          labelPlacement="stacked"
+          class="w-full sm:w-72"
+          [label]="t().expansion"
+          [interfaceOptions]="{ header: t().expansion }"
+          [cancelText]="t().cancel"
+          [value]="expansion.slug"
+          (ionChange)="openExpansion($event.detail.value)"
+        >
+          @for (option of catalog.expansions(); track option.slug) {
+            <ion-select-option
+              [value]="option.slug"
+              [description]="
+                (option.special ? t().specialSet + ', ' : '') + t().cardCount(option.cardCount)
+              "
+              >{{ option.name }}</ion-select-option
+            >
+          }
+        </ion-select>
+      </div>
+      <app-rune-filter
+        class="mt-3 -ml-1.5"
+        [groups]="catalog.filterGroups()"
+        [chosen]="filters().domains"
+        (toggled)="toggle('domains', $event)"
+      />
+
+      @if (cards().length) {
+        <ul
+          class="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]"
+        >
+          @for (card of cards().slice(0, limit()); track card.slug) {
+            <li [class.col-span-2]="card.landscape">
+              <app-card-tile [card]="card" />
+            </li>
+          }
+        </ul>
+        <ion-infinite-scroll
+          threshold="1000px"
+          [disabled]="limit() >= cards().length"
+          (ionInfinite)="showMore($event)"
+        >
+          <ion-infinite-scroll-content />
+        </ion-infinite-scroll>
+      } @else if (expansion.cardCount) {
+        <p class="mt-6">{{ t().noResults }}</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <ion-button (click)="clearSearch()">{{ t().reset }}</ion-button>
+          @if (expansion.slug !== allExpansions) {
+            <ion-button fill="outline" (click)="openExpansion(allExpansions)">{{
+              t().searchEverywhere
+            }}</ion-button>
+          }
+        </div>
+      } @else {
+        <p class="mt-6 max-w-prose">{{ t().noCards(expansion.name) }}</p>
+      }
+    } @else {
+      <h1 class="mt-8 text-3xl font-bold sm:text-4xl">{{ t().cardsTitle }}</h1>
+      @if (!catalog.failed()) {
+        <p role="status" class="mt-1 text-ink-muted">{{ t().loadingCards }}</p>
+      }
+    }
+
+    <app-credits />
+  </div>
+
+  @if (scrolledDown()) {
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab-button (click)="content().scrollToTop(300)">
+        <ion-icon aria-hidden="true" [icon]="upIcon" />
+        <span class="sr-only">{{ t().backToTop }}</span>
+      </ion-fab-button>
+    </ion-fab>
+  }
+</ion-content>
+
+@if (filtersOpen()) {
+  <ion-modal #modal isOpen [attr.aria-label]="t().filters" (didDismiss)="filtersOpen.set(false)">
+    <ng-template>
+      <app-filter-panel
+        [groups]="catalog.filterGroups()"
+        [cardCount]="cards().length"
+        [filters]="filters()"
+        (filtersChange)="filterCards($event)"
+        [sort]="sortBy()"
+        (sortChange)="sortCards($event)"
+        (done)="modal.dismiss()"
+      />
+    </ng-template>
+  </ion-modal>
+}

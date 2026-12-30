@@ -25,6 +25,18 @@ const angularApp = new AngularNodeAppEngine();
  */
 
 /**
+ * Il catalogo delle carte non ha un hash nel nome: cache breve, così gli aggiornamenti arrivano.
+ */
+app.use(
+  '/data',
+  express.static(join(browserDistFolder, 'data'), {
+    maxAge: '1h',
+    index: false,
+    redirect: false,
+  }),
+);
+
+/**
  * Serve static files from /browser
  */
 app.use(

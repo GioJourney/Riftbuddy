@@ -1,0 +1,144 @@
+@if (card(); as card) {
+  <app-rune-background [domains]="card.domains" />
+}
+
+<ion-header class="ion-no-border">
+  <ion-toolbar class="[--background:transparent]">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/" [text]="t().goBack" />
+    </ion-buttons>
+    <ion-title><a routerLink="/" routerDirection="back" class="text-brass">RiftBuddy</a></ion-title>
+    <app-language-switch slot="end" />
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="[--background:transparent]">
+  <div class="mx-auto max-w-7xl px-4 pt-2 sm:px-6">
+    @if (catalog.failed()) {
+      <app-catalog-error />
+    }
+
+    @if (card(); as card) {
+      @let shown = printing();
+
+      @if (shown.imageId && !card.isRune) {
+        <app-card-art [imageId]="shown.imageId" [landscape]="card.landscape" />
+      }
+
+      <div class="flex min-h-11 flex-wrap items-center justify-between gap-x-4">
+        <a
+          routerLink="/"
+          routerDirection="back"
+          [queryParams]="{ set: shown.setSlug }"
+          class="text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
+          >{{ t().allCardsOf(shown.setName) }}</a
+        >
+        <app-card-pager [slug]="slug()" />
+      </div>
+
+      <article
+        class="mt-6 grid items-start gap-8 {{
+          card.landscape ? 'md:grid-cols-[28rem_1fr]' : 'md:grid-cols-[20rem_1fr]'
+        }}"
+      >
+        <div class="mx-auto w-full {{ card.landscape ? 'max-w-md' : 'max-w-xs' }}">
+          <app-card-showcase
+            [imageId]="shown.imageId"
+            [landscape]="card.landscape"
+            [shine]="shown.shine"
+          />
+          <p role="status" class="mt-4 text-center text-sm text-ink-muted">
+            <span class="text-ink tabular-nums">{{ shown.code }}</span>
+            <span class="block">{{ shown.summary }}</span>
+          </p>
+        </div>
+
+        <div class="space-y-8 {{ card.landscape ? 'lg:max-w-sm' : 'lg:max-w-md' }}">
+          <div>
+            <h1 class="text-3xl font-bold text-balance sm:text-4xl">{{ card.name }}</h1>
+            <p class="mt-1 text-ink-muted">{{ card.typeLine }}</p>
+
+            <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-4">
+              @for (stat of card.stats; track stat.label) {
+                <div>
+                  <dt class="text-sm text-ink-muted">{{ stat.label }}</dt>
+                  <dd class="text-2xl font-semibold tabular-nums">{{ stat.value }}</dd>
+                </div>
+              }
+              <div>
+                <dt class="text-sm text-ink-muted">{{ t().domain }}</dt>
+                <dd class="mt-1 flex flex-wrap gap-2">
+                  @for (domain of card.domains; track domain.slug) {
+                    <app-domain-badge [domain]="domain" />
+                  }
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          @if (card.bans.length) {
+            <app-card-bans [bans]="card.bans" />
+          }
+
+          @if (card.rules || card.effect) {
+            <app-card-rules [rules]="card.rules" [effect]="card.effect" [erratum]="card.erratum" />
+          }
+
+          @if (card.keywords.length || card.tags.length || card.tokens.length) {
+            <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+              @if (card.keywords.length) {
+                <dt class="text-ink-muted">{{ t().keywords }}</dt>
+                <dd>{{ card.keywords.join(', ') }}</dd>
+              }
+              @if (card.tags.length) {
+                <dt class="text-ink-muted">{{ t().tags }}</dt>
+                <dd class="flex flex-wrap gap-x-4">
+                  @for (tag of card.tags; track tag) {
+                    <a
+                      routerLink="/"
+                      routerDirection="back"
+                      [queryParams]="{ set: allExpansions, q: '&quot;' + tag + '&quot;' }"
+                      class="underline underline-offset-4"
+                      >{{ tag }}</a
+                    >
+                  }
+                </dd>
+              }
+              @if (card.tokens.length) {
+                <dt class="text-ink-muted">{{ t().relatedTokens }}</dt>
+                <dd class="flex flex-wrap gap-x-4">
+                  @for (token of card.tokens; track token.slug) {
+                    <a [routerLink]="['/cards', token.slug]" class="underline underline-offset-4">{{
+                      token.name
+                    }}</a>
+                  }
+                </dd>
+              }
+            </dl>
+          }
+        </div>
+      </article>
+
+      <app-card-printings
+        [printings]="card.printings"
+        [shown]="shown"
+        [rules]="card.rules"
+        [landscape]="card.landscape"
+      />
+    } @else if (card() === null) {
+      <h1 class="mt-8 text-3xl font-bold sm:text-4xl">{{ t().cardNotFound }}</h1>
+      <p class="mt-4">
+        {{ t().cardNotFoundHint }}
+        <a routerLink="/" routerDirection="back" class="underline underline-offset-4">{{
+          t().backToExpansions
+        }}</a>
+      </p>
+    } @else if (catalog.failed()) {
+      <h1 class="mt-8 text-3xl font-bold sm:text-4xl">{{ t().card }}</h1>
+    } @else {
+      <p role="status" class="mt-8 text-ink-muted">{{ t().loadingCard }}</p>
+    }
+
+    <app-credits />
+  </div>
+</ion-content>

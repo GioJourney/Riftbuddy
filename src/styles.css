@@ -1,3 +1,97 @@
 /* You can add global styles to this file, and also import other style files */
 
+/* Ionic sta prima delle utility, così le classi Tailwind possono sovrascriverlo. */
+@layer theme, base, ionic, components, utilities;
+
 @import 'tailwindcss';
+@import '@ionic/angular/css/core.css' layer(ionic);
+@import '@ionic/angular/css/structure.css' layer(ionic);
+@import '@ionic/angular/css/palettes/dark.always.css' layer(ionic);
+
+@theme {
+  --color-mat: #0f1c1a;
+  --color-mat-raised: #182826;
+  /* Semitrasparente, così si adatta anche agli sfondi colorati delle carte. */
+  --color-mat-line: rgb(242 246 245 / 0.18);
+  --color-ink: #f2f6f5;
+  --color-ink-muted: #9bb2ad;
+  --color-brass: #e0ad45;
+
+  /* Domini di Riftbound: tinte chiare, da usare con testo `mat`. */
+  --color-fury: #f08a7c;
+  --color-calm: #7fcf9a;
+  --color-mind: #7db8ee;
+  --color-body: #f0a55a;
+  --color-chaos: #c0a4f2;
+  --color-order: #ead25e;
+}
+
+@layer base {
+  /* Luce delle rune nello sfondo delle carte. Colori profondi: sopra ci va il testo, che deve
+     avere un contrasto di almeno 4.5:1 anche nel punto più chiaro. */
+  :root {
+    --rune-fury: #7a1c22;
+    --rune-calm: #15492b;
+    --rune-mind: #154674;
+    --rune-body: #6b3710;
+    --rune-chaos: #4d2d86;
+    --rune-order: #4a3e08;
+  }
+
+  /* Sopra lo sfondo colorato delle carte servono tinte più chiare. */
+  app-card-page {
+    --color-ink-muted: #c2d1cd;
+    --color-brass: #f0c974;
+    background-color: var(--color-mat);
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  h1:focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 3px;
+  }
+}
+
+/* I colori dell'app nei componenti Ionic. */
+:root,
+:root.ios,
+:root.md {
+  --ion-font-family: var(--font-sans);
+  --ion-background-color: var(--color-mat);
+  --ion-text-color: var(--color-ink);
+  --ion-toolbar-background: var(--color-mat);
+  --ion-border-color: var(--color-mat-line);
+  --ion-color-primary: var(--color-brass);
+  --ion-color-primary-contrast: var(--color-mat);
+  --ion-color-primary-shade: #c98f2c;
+  --ion-color-primary-tint: #eac468;
+}
+
+/* Le barre sono allineate al contenuto della pagina, largo al massimo 80rem. */
+ion-toolbar {
+  --padding-start: max(1rem, 50vw - 38.5rem);
+  --padding-end: max(1rem, 50vw - 38.5rem);
+}
+
+ion-button,
+ion-back-button {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Lo sfondo delle carte sta dietro a tutta la pagina e si attenua scorrendo il contenuto. */
+app-card-page {
+  timeline-scope: --page-scroll;
+}
+
+app-card-page ion-content::part(scroll) {
+  z-index: auto;
+  scroll-timeline: --page-scroll;
+}

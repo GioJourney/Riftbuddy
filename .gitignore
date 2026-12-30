@@ -42,3 +42,17 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+gitignore
+# Chiavi per firmare l'app Android: non devono mai finire in Git
+*.jks
+*.keystore
+keystore.properties
+
+# Variabili d'ambiente e segreti
+.env
+.env.*
+!.env.example
+
+# Impostazioni personali di Claude Code
+.claude/settings.local.json
